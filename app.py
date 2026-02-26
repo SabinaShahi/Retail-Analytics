@@ -6,7 +6,10 @@ import csv
 import io
 from dotenv import load_dotenv
 import os
+
 load_dotenv()
+app = Flask(__name__)
+app.secret_key = os.getenv('SECRET_KEY')
 
 def get_db():
     return mysql.connector.connect(
@@ -14,16 +17,6 @@ def get_db():
         user=os.getenv('DB_USER'),
         password=os.getenv('DB_PASSWORD'),
         database=os.getenv('DB_NAME')
-    )
-app = Flask(__name__)
-app.secret_key = 'retail_secret_key_2024'
-
-def get_db():
-    return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="sabyna@8573",
-        database="retail_db"
     )
 
 def get_cursor(db):
