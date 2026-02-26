@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Users | Retail Analytics{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<!-- Add User Form -->
+{% if session.role == 'Admin' %}
+<div class="chart-card mb-4">
+    <h6><i class="fas fa-user-plus me-2"></i>Add New User</h6>
+    <form method="POST" action="/users/add">
+        <div class="row g-3">
+            <div class="col-md-2">
+                <input type="text" name="firstname" class="form-control" placeholder="First Name" required>
+            </div>
+            <div class="col-md-2">
+                <input type="text" name="lastname" class="form-control" placeholder="Last Name" required>
+            </div>
+            <div class="col-md-2">
+                <input type="text" name="username" class="form-control" placeholder="Username" required>
+            </div>
+            <div class="col-md-2">
+                <input type="password" name="password" class="form-control" placeholder="Password" required>
+            </div>
+            <div class="col-md-2">
+                <select name="role" class="form-select" required>
+                    <option value="">Select Role</option>
+                    <option value="Staff">Staff</option>
+                    <option value="Manager">Manager</option>
+                    <option value="Admin">Admin</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="store_id" class="form-select">
+                    <option value="">No Store</option>
+                    {% for store in stores %}
+                    <option value="{{ store.StoreID }}">{{ store.StoreName }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary mt-3">
+            <i class="fas fa-plus me-1"></i>Add User
+        </button>
+    </form>
+</div>
+{% endif %}
+
+<!-- Users Table -->
+<div class="chart-card">
+    <h6><i class="fas fa-users-cog me-2"></i>All Users</h6>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead style="background:#f8f9fa">
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Store</th>
+                    {% if session.role == 'Admin' %}<th>Action</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.UserID }}</td>
+                    <td><strong>{{ u.FirstName }} {{ u.LastName }}</strong></td>
+                    <td>{{ u.Username }}</td>
+                    <td>
+                        <span class="badge {% if u.Role == 'Admin' %}bg-danger{% elif u.Role == 'Manager' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                            {{ u.Role }}
+                        </span>
+                    </td>
+                    <td>{{ u.StoreName or '—' }}</td>
+                    {% if session.role == 'Admin' %}
+                    <td>
+                        {% if u.UserID != session.user_id %}
+                        <a href="/users/delete/{{ u.UserID }}"
+                           onclick="return confirm('Delete this user?')"
+                           class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                        {% endif %}
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

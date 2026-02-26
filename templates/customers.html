@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Customers | Retail Analytics{% endblock %}
+{% block page_title %}Customer Analytics{% endblock %}
+
+{% block content %}
+<div class="chart-card">
+    <!-- Search & Filter -->
+    <form method="GET" class="row g-2 mb-4">
+        <div class="col-md-3">
+            <input type="text" name="search" class="form-control"
+                   placeholder="Search name or ID..."
+                   value="{{ search }}">
+        </div>
+        <div class="col-md-2">
+            <select name="gender" class="form-select">
+                <option value="">All Genders</option>
+                {% for g in genders %}
+                <option value="{{ g }}" {% if g == gender %}selected{% endif %}>{{ g }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="city" class="form-control"
+                   placeholder="Filter by city..."
+                   value="{{ city }}">
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="fas fa-search me-1"></i>Search
+            </button>
+        </div>
+        <div class="col-md-1">
+            <a href="/customers" class="btn btn-outline-secondary w-100">
+                <i class="fas fa-times"></i>
+            </a>
+        </div>
+        <div class="col-md-1">
+            <a href="/customers/export" class="btn btn-success w-100">
+                <i class="fas fa-download"></i>
+            </a>
+        </div>
+    </form>
+
+    <h6><i class="fas fa-users me-2"></i>All Customers
+        <span class="badge bg-secondary ms-2">{{ customers|length }} results</span>
+    </h6>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead style="background:#f8f9fa">
+                <tr>
+                    <th>ID</th><th>Name</th><th>Gender</th><th>Age</th>
+                    <th>City</th><th>Join Date</th><th>Purchases</th><th>Total Spent</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in customers %}
+                <tr>
+                    <td><span class="badge bg-secondary">{{ c.CustomerID }}</span></td>
+                    <td><strong>{{ c.FirstName }} {{ c.LastName }}</strong></td>
+                    <td>
+                        {% if c.Gender in ['M', 'Male'] %}
+                            <span class="badge bg-primary">Male</span>
+                        {% elif c.Gender in ['F', 'Female'] %}
+                            <span class="badge bg-danger">Female</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ c.Gender }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ c.age }}</td>
+                    <td>{{ c.City }}</td>
+                    <td>{{ c.JoinDate }}</td>
+                    <td>{{ c.total_purchases or 0 }}</td>
+                    <td><strong class="text-success">${{ "{:,.2f}".format(c.total_spent or 0) }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

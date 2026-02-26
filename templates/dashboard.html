@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Retail Analytics{% endblock %}
+{% block page_title %}Analytics Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- KPI Row 1 -->
+<div class="row g-3 mb-3">
+    <div class="col-md-2">
+        <div class="kpi-card" style="border-color:#1F4E79">
+            <div>
+                <div class="kpi-value">${{ "{:,.0f}".format(total_sales) }}</div>
+                <div class="kpi-label">Total Sales</div>
+            </div>
+            <div class="kpi-icon" style="background:#1F4E79">
+                <i class="fas fa-dollar-sign"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="kpi-card" style="border-color:#28a745">
+            <div>
+                <div class="kpi-value" style="color:#28a745">${{ "{:,.0f}".format(total_profit) }}</div>
+                <div class="kpi-label">Total Profit</div>
+            </div>
+            <div class="kpi-icon" style="background:#28a745">
+                <i class="fas fa-chart-line"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="kpi-card" style="border-color:#fd7e14">
+            <div>
+                <div class="kpi-value" style="color:#fd7e14">{{ "{:,}".format(total_transactions) }}</div>
+                <div class="kpi-label">Transactions</div>
+            </div>
+            <div class="kpi-icon" style="background:#fd7e14">
+                <i class="fas fa-receipt"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="kpi-card" style="border-color:#6f42c1">
+            <div>
+                <div class="kpi-value" style="color:#6f42c1">{{ "{:,}".format(total_customers) }}</div>
+                <div class="kpi-label">Customers</div>
+            </div>
+            <div class="kpi-icon" style="background:#6f42c1">
+                <i class="fas fa-users"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="kpi-card" style="border-color:#17a2b8">
+            <div>
+                <div class="kpi-value" style="color:#17a2b8">${{ "{:,.0f}".format(avg_order_value) }}</div>
+                <div class="kpi-label">Avg Order Value</div>
+            </div>
+            <div class="kpi-icon" style="background:#17a2b8">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="kpi-card" style="border-color:#dc3545">
+            <div>
+                <div class="kpi-value" style="color:#dc3545">${{ "{:,.0f}".format(total_discount) }}</div>
+                <div class="kpi-label">Total Discounts</div>
+            </div>
+            <div class="kpi-icon" style="background:#dc3545">
+                <i class="fas fa-tag"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="row g-3 mb-3">
+    <div class="col-md-8">
+        <div class="chart-card">
+            <h6><i class="fas fa-chart-area me-2"></i>Monthly Sales vs Profit</h6>
+            <canvas id="monthlySalesChart" height="100"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="chart-card">
+            <h6><i class="fas fa-chart-pie me-2"></i>Sales by Category</h6>
+            <canvas id="categoryChart" height="180"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <div class="chart-card">
+            <h6><i class="fas fa-trophy me-2"></i>Top 5 Products</h6>
+            <canvas id="topProductsChart" height="140"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="chart-card">
+            <h6><i class="fas fa-store me-2"></i>Store Performance</h6>
+            <canvas id="storeChart" height="140"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 3 -->
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="chart-card">
+            <h6><i class="fas fa-venus-mars me-2"></i>Sales by Gender</h6>
+            <canvas id="genderChart" height="200"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="chart-card">
+            <h6><i class="fas fa-credit-card me-2"></i>Payment Methods</h6>
+            <canvas id="paymentChart" height="200"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="chart-card">
+            <h6><i class="fas fa-map me-2"></i>Sales by Region</h6>
+            <canvas id="regionalChart" height="200"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+// Monthly Sales vs Profit
+new Chart(document.getElementById('monthlySalesChart'), {
+    type: 'line',
+    data: {
+        labels: {{ monthly_labels | tojson }},
+        datasets: [
+            {
+                label: 'Sales ($)',
+                data: {{ monthly_sales | tojson }},
+                borderColor: '#2E75B6',
+                backgroundColor: 'rgba(46,117,182,0.1)',
+                borderWidth: 2, fill: true, tension: 0.4,
+                pointBackgroundColor: '#1F4E79', pointRadius: 4
+            },
+            {
+                label: 'Profit ($)',
+                data: {{ monthly_profit | tojson }},
+                borderColor: '#28a745',
+                backgroundColor: 'rgba(40,167,69,0.1)',
+                borderWidth: 2, fill: true, tension: 0.4,
+                pointBackgroundColor: '#28a745', pointRadius: 4
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'top' } },
+        scales: {
+            y: { beginAtZero: false, grid: { color: '#f0f0f0' } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+
+// Category Donut
+new Chart(document.getElementById('categoryChart'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ category_labels | tojson }},
+        datasets: [{
+            data: {{ category_sales | tojson }},
+            backgroundColor: ['#1F4E79','#2E75B6','#28a745','#fd7e14','#6f42c1','#dc3545','#20c997'],
+            borderWidth: 2, borderColor: '#fff'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }
+    }
+});
+
+// Top Products
+new Chart(document.getElementById('topProductsChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ top_product_labels | tojson }},
+        datasets: [{
+            label: 'Sales ($)',
+            data: {{ top_product_sales | tojson }},
+            backgroundColor: ['#1F4E79','#2E75B6','#4a90d9','#7ab3e8','#a8cff0'],
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, grid: { color: '#f0f0f0' } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+
+// Store Performance
+new Chart(document.getElementById('storeChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ store_labels | tojson }},
+        datasets: [{
+            label: 'Sales ($)',
+            data: {{ store_sales | tojson }},
+            backgroundColor: '#28a745', borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, grid: { color: '#f0f0f0' } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+
+// Gender Chart
+new Chart(document.getElementById('genderChart'), {
+    type: 'pie',
+    data: {
+        labels: {{ gender_labels | tojson }},
+        datasets: [{
+            data: {{ gender_values | tojson }},
+            backgroundColor: ['#2E75B6','#dc3545','#6f42c1','#28a745'],
+            borderWidth: 2, borderColor: '#fff'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }
+    }
+});
+
+// Payment Method Chart
+new Chart(document.getElementById('paymentChart'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ payment_labels | tojson }},
+        datasets: [{
+            data: {{ payment_values | tojson }},
+            backgroundColor: ['#1F4E79','#28a745','#fd7e14','#17a2b8','#dc3545'],
+            borderWidth: 2, borderColor: '#fff'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }
+    }
+});
+
+// Regional Sales Chart
+new Chart(document.getElementById('regionalChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ regional_labels | tojson }},
+        datasets: [{
+            label: 'Sales ($)',
+            data: {{ regional_sales | tojson }},
+            backgroundColor: ['#1F4E79','#2E75B6','#28a745','#fd7e14','#6f42c1'],
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, grid: { color: '#f0f0f0' } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+</script>
+{% endblock %}
